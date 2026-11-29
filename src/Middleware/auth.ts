@@ -1,4 +1,28 @@
 
+export function allowRoles(...roles: UserRole[]) {
+  return (
+    req: AuthRequest,
+    res: Response,
+    next: NextFunction
+  ): void => {
+    if (!req.user) {
+      res.status(401).json({
+        error: 'Usuário não autenticado.'
+      });
+      return;
+    }
+
+    if (!roles.includes(req.user.role)) {
+      res.status(403).json({
+        error: 'Você não tem permissão para esta operação.'
+      });
+      return;
+    }
+
+    next();
+  };
+}
+
 import type { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 
