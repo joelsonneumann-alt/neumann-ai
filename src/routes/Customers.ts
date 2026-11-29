@@ -4,7 +4,7 @@ import { pool } from '../db.js';
 import {
   authenticate,
   type AuthRequest
-} from '../middleware/auth.js';
+} from '../Middleware/auth.js';
 
 const router = Router();
 
