@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { pool } from '../db.js';
-import { authenticate } from '../middleware/auth.js';
+import { authenticate } from '../Middleware/auth.js';
 
 const router = Router();
 
