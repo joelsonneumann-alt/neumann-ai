@@ -1,53 +1,52 @@
+
+
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import dotenv from 'dotenv';
-import authRoutes from './routes/auth.js';
-import customerRoutes from './routes/customers.js';
-import vehicleRoutes from './routes/vehicles.js';
-import orderRoutes from './routes/orders.js';
-import { pool } from './db.js';
+
+import authRoutes from './routes/Auth.js';
+import customerRoutes from './routes/Customers.js';
+import vehicleRoutes from './routes/Vehicles.js';
+import orderRoutes from './routes/Orders.js';
 
 dotenv.config();
 
 const app = express();
-const port = Number(process.env.PORT ?? 3000);
 
 app.use(helmet());
-app.use(cors({
-  origin: (process.env.CORS_ORIGIN ?? '').split(',').filter(Boolean)
-}));
-app.use(express.json({ limit: '1mb' }));
 
-app.get('/health', async (_req, res) => {
-  try {
-    await pool.query('SELECT 1');
-    res.json({
-      status: 'ok',
-      service: 'neumann-ai-api',
-      database: 'connected'
-    });
-  } catch {
-    res.status(503).json({
-      status: 'error',
-      service: 'neumann-ai-api',
-      database: 'unavailable'
-    });
-  }
+app.use(cors({
+  origin: process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(',')
+    : false
+}));
+
+app.use(express.json({ limit: '2mb' }));
+
+app.get('/health', (_req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    service: 'NEUMANN AI',
+    assistant: 'Augusto'
+  });
 });
 
 app.use('/api/auth', authRoutes);
 app.use('/api/customers', customerRoutes);
 app.use('/api/vehicles', vehicleRoutes);
-app.use('/api/service-orders', orderRoutes);
+app.use('/api/orders', orderRoutes);
 
-app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  console.error(err);
-  res.status(500).json({
-    error: 'Erro interno. Tente novamente ou contate o administrador.'
+app.use((_req, res) => {
+  res.status(404).json({
+    error: 'Rota não encontrada.'
   });
 });
 
-app.listen(port, () => {
-  console.log(`NEUMANN AI API disponível na porta ${port}`);
+const PORT = Number(process.env.PORT) || 3000;
+
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`NEUMANN AI iniciado na porta ${PORT}`);
 });
+
+export default app;
