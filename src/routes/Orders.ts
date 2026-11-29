@@ -6,7 +6,7 @@ import {
   authenticate,
   allowRoles,
   type AuthRequest
-} from '../middleware/auth.js';
+} from '../Middleware/auth.js';
 
 const router = Router();
 
