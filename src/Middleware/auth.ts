@@ -15,11 +15,6 @@ export interface AuthRequest extends Request {
   };
 }
 
-interface JwtPayload {
-  id: string;
-  role: UserRole;
-}
-
 const allowedRoles: UserRole[] = [
   'owner_admin',
   'operational_admin',
@@ -41,8 +36,15 @@ export function authenticate(
     return;
   }
 
-  const token = authorization.slice(7);
+  const token = authorization.slice(7).trim();
   const secret = process.env.JWT_SECRET;
+
+  if (!token) {
+    res.status(401).json({
+      error: 'Token vazio.'
+    });
+    return;
+  }
 
   if (!secret) {
     res.status(500).json({
@@ -94,7 +96,7 @@ export function allowRoles(...roles: UserRole[]) {
 
     if (!roles.includes(req.user.role)) {
       res.status(403).json({
-        error: 'Você não tem permissão para esta operação.'
+        error: 'Permissão insuficiente.'
       });
       return;
     }
