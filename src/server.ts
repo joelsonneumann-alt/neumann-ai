@@ -5,7 +5,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import dotenv from 'dotenv';
 
-import authRoutes from './routes/Auth.js';
+import authRoutes from './routes/auth.js';
 import customerRoutes from './routes/Customers.js';
 import vehicleRoutes from './routes/Vehicles.js';
 import orderRoutes from './routes/Orders.js';
