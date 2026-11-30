@@ -1,4 +1,5 @@
 
+
 import type { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 
@@ -16,16 +17,22 @@ export interface AuthRequest extends Request {
 }
 
 interface JwtPayload {
-  sub?: string;
-  role?: string;
+  sub?: unknown;
+  role?: unknown;
+  iat?: unknown;
+  exp?: unknown;
 }
 
-const allowedRoles: UserRole[] = [
+const allowedRoles: readonly UserRole[] = [
   'owner_admin',
   'operational_admin',
   'technician',
   'augusto'
 ];
+
+const JWT_ALGORITHM = 'HS256' as const;
+const JWT_MAX_AGE = '8h';
+const JWT_CLOCK_TOLERANCE_SECONDS = 5;
 
 export function authenticate(
   req: AuthRequest,
@@ -51,7 +58,7 @@ export function authenticate(
     return;
   }
 
-  if (!secret || secret.length < 32) {
+  if (!secret || Buffer.byteLength(secret, 'utf8') < 32) {
     res.status(500).json({
       error: 'Configuração de segurança incompleta.'
     });
@@ -59,7 +66,11 @@ export function authenticate(
   }
 
   try {
-    const decoded = jwt.verify(token, secret);
+    const decoded = jwt.verify(token, secret, {
+      algorithms: [JWT_ALGORITHM],
+      maxAge: JWT_MAX_AGE,
+      clockTolerance: JWT_CLOCK_TOLERANCE_SECONDS
+    });
 
     if (typeof decoded === 'string') {
       res.status(401).json({
@@ -69,11 +80,19 @@ export function authenticate(
     }
 
     const payload = decoded as JwtPayload;
+    const now = Math.floor(Date.now() / 1000);
 
     if (
       typeof payload.sub !== 'string' ||
+      payload.sub.trim().length === 0 ||
       typeof payload.role !== 'string' ||
-      !allowedRoles.includes(payload.role as UserRole)
+      !allowedRoles.includes(payload.role as UserRole) ||
+      typeof payload.iat !== 'number' ||
+      !Number.isFinite(payload.iat) ||
+      payload.iat > now + JWT_CLOCK_TOLERANCE_SECONDS ||
+      typeof payload.exp !== 'number' ||
+      !Number.isFinite(payload.exp) ||
+      payload.exp <= payload.iat
     ) {
       res.status(401).json({
         error: 'Token inválido.'
