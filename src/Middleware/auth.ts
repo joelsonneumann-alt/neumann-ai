@@ -15,6 +15,11 @@ export interface AuthRequest extends Request {
   };
 }
 
+interface JwtPayload {
+  sub?: string;
+  role?: string;
+}
+
 const allowedRoles: UserRole[] = [
   'owner_admin',
   'operational_admin',
@@ -46,9 +51,9 @@ export function authenticate(
     return;
   }
 
-  if (!secret) {
+  if (!secret || secret.length < 32) {
     res.status(500).json({
-      error: 'JWT_SECRET não configurado.'
+      error: 'Configuração de segurança incompleta.'
     });
     return;
   }
@@ -56,11 +61,19 @@ export function authenticate(
   try {
     const decoded = jwt.verify(token, secret);
 
+    if (typeof decoded === 'string') {
+      res.status(401).json({
+        error: 'Token inválido.'
+      });
+      return;
+    }
+
+    const payload = decoded as JwtPayload;
+
     if (
-      typeof decoded === 'string' ||
-      typeof decoded.id !== 'string' ||
-      typeof decoded.role !== 'string' ||
-      !allowedRoles.includes(decoded.role as UserRole)
+      typeof payload.sub !== 'string' ||
+      typeof payload.role !== 'string' ||
+      !allowedRoles.includes(payload.role as UserRole)
     ) {
       res.status(401).json({
         error: 'Token inválido.'
@@ -69,8 +82,8 @@ export function authenticate(
     }
 
     req.user = {
-      id: decoded.id,
-      role: decoded.role as UserRole
+      id: payload.sub,
+      role: payload.role as UserRole
     };
 
     next();
