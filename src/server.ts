@@ -1,3 +1,4 @@
+
 import { resolve } from 'node:path';
 import express, {
   type Request,
@@ -22,8 +23,18 @@ const app = express();
 
 const PORT = Number(process.env.PORT || 3000);
 
-app.use(helmet());
+// Segurança HTTP.
+// Permite os estilos e scripts já existentes no painel HTML.
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      'script-src': ["'self'", "'unsafe-inline'"],
+      'style-src': ["'self'", "'unsafe-inline'"]
+    }
+  }
+}));
 
+// Configuração CORS
 const allowedOrigins = (process.env.CORS_ORIGIN || '')
   .split(',')
   .map(origin => origin.trim())
@@ -35,6 +46,7 @@ app.use(cors({
     : true
 }));
 
+// Recebimento de dados
 app.use(express.json({
   limit: '1mb'
 }));
@@ -44,7 +56,20 @@ app.use(express.urlencoded({
   limit: '1mb'
 }));
 
-// Verificação de saúde do servidor e banco
+// =====================================
+// PAINEL ADMINISTRATIVO NEUMANN AI
+// =====================================
+
+// Localização da pasta painel
+const painelPath = resolve(process.cwd(), 'painel');
+
+// Disponibiliza painel/index.html na página inicial
+app.use(express.static(painelPath));
+
+// =====================================
+// VERIFICAÇÃO DO SERVIDOR E BANCO
+// =====================================
+
 app.get('/health', async (_req: Request, res: Response) => {
   try {
     await pool.query('SELECT 1');
@@ -66,26 +91,36 @@ app.get('/health', async (_req: Request, res: Response) => {
   }
 });
 
-// Rotas de autenticação
+// =====================================
+// ROTAS DA API
+// =====================================
+
+// Autenticação
 app.use('/api/auth', authRoutes);
 
-// Cadastro e consulta de clientes
+// Clientes
 app.use('/api/customers', customerRoutes);
 
-// Cadastro e consulta de veículos
+// Veículos
 app.use('/api/vehicles', vehicleRoutes);
 
 // Ordens de serviço
 app.use('/api/orders', orderRoutes);
 
-// Rota para endpoints inexistentes
+// =====================================
+// ROTA NÃO ENCONTRADA
+// =====================================
+
 app.use((_req: Request, res: Response) => {
   return res.status(404).json({
     error: 'Rota não encontrada.'
   });
 });
 
-// Tratamento centralizado de erros
+// =====================================
+// TRATAMENTO DE ERROS
+// =====================================
+
 app.use((
   error: unknown,
   _req: Request,
@@ -99,16 +134,28 @@ app.use((
   });
 });
 
-// Inicialização
+// =====================================
+// INICIALIZAÇÃO
+// =====================================
+
 app.listen(PORT, () => {
   console.log(
-    `NEUMANN AI API iniciada na porta ${PORT}`
+    `NEUMANN AI iniciada na porta ${PORT}`
   );
 
-  console.log('Augusto: backend iniciado.');
+  console.log(
+    'Painel administrativo disponível.'
+  );
+
+  console.log(
+    'Augusto: backend iniciado.'
+  );
 });
 
-// Encerramento controlado
+// =====================================
+// ENCERRAMENTO CONTROLADO
+// =====================================
+
 process.on('SIGTERM', async () => {
   console.log('Encerrando servidor NEUMANN AI...');
 
