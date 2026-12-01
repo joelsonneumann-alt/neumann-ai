@@ -20,11 +20,12 @@ import { pool } from './db.js';
 dotenv.config();
 
 const app = express();
-
 const PORT = Number(process.env.PORT || 3000);
 
-// Segurança HTTP.
-// Permite os estilos e scripts já existentes no painel HTML.
+// =====================================
+// CONFIGURAÇÕES DE SEGURANÇA
+// =====================================
+
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
@@ -34,7 +35,6 @@ app.use(helmet({
   }
 }));
 
-// Configuração CORS
 const allowedOrigins = (process.env.CORS_ORIGIN || '')
   .split(',')
   .map(origin => origin.trim())
@@ -46,10 +46,11 @@ app.use(cors({
     : true
 }));
 
-// Recebimento de dados
-app.use(express.json({
-  limit: '1mb'
-}));
+// =====================================
+// RECEBIMENTO DE DADOS
+// =====================================
+
+app.use(express.json({ limit: '1mb' }));
 
 app.use(express.urlencoded({
   extended: true,
@@ -57,14 +58,39 @@ app.use(express.urlencoded({
 }));
 
 // =====================================
-// PAINEL ADMINISTRATIVO NEUMANN AI
+// PAINEL ADMINISTRATIVO
 // =====================================
 
-// Localização da pasta painel
 const painelPath = resolve(process.cwd(), 'painel');
+const indexPath = resolve(painelPath, 'index.html');
 
-// Disponibiliza painel/index.html na página inicial
+// Página principal
+app.get('/', (_req: Request, res: Response, next: NextFunction) => {
+  res.sendFile(indexPath, error => {
+    if (error) next(error);
+  });
+});
+
+// Arquivos CSS, JS e imagens
 app.use(express.static(painelPath));
+
+// =====================================
+// IDENTIFICAÇÃO DA API
+// =====================================
+
+app.get('/api', (_req: Request, res: Response) => {
+  res.json({
+    status: 'online',
+    service: 'NEUMANN AI',
+    version: '1.0.0',
+    modules: [
+      'authentication',
+      'customers',
+      'vehicles',
+      'orders'
+    ]
+  });
+});
 
 // =====================================
 // VERIFICAÇÃO DO SERVIDOR E BANCO
@@ -74,16 +100,16 @@ app.get('/health', async (_req: Request, res: Response) => {
   try {
     await pool.query('SELECT 1');
 
-    return res.status(200).json({
+    res.status(200).json({
       status: 'ok',
       service: 'neumann-ai-api',
       database: 'connected'
     });
 
   } catch (error) {
-    console.error('Erro de conexão com banco:', error);
+    console.error('Erro no banco de dados:', error);
 
-    return res.status(503).json({
+    res.status(503).json({
       status: 'error',
       service: 'neumann-ai-api',
       database: 'unavailable'
@@ -92,28 +118,30 @@ app.get('/health', async (_req: Request, res: Response) => {
 });
 
 // =====================================
-// ROTAS DA API
+// ROTAS DOS MÓDULOS
 // =====================================
 
-// Autenticação
+// AUTENTICAÇÃO
 app.use('/api/auth', authRoutes);
 
-// Clientes
+// CLIENTES
 app.use('/api/customers', customerRoutes);
 
-// Veículos
+// VEÍCULOS
 app.use('/api/vehicles', vehicleRoutes);
 
-// Ordens de serviço
+// ORDENS DE SERVIÇO
 app.use('/api/orders', orderRoutes);
 
 // =====================================
 // ROTA NÃO ENCONTRADA
 // =====================================
 
-app.use((_req: Request, res: Response) => {
-  return res.status(404).json({
-    error: 'Rota não encontrada.'
+app.use((req: Request, res: Response) => {
+  res.status(404).json({
+    status: 'error',
+    message: 'Rota não encontrada.',
+    path: req.originalUrl
   });
 });
 
@@ -129,8 +157,11 @@ app.use((
 ) => {
   console.error('Erro interno:', error);
 
-  return res.status(500).json({
-    error: 'Erro interno do servidor.'
+  if (res.headersSent) return;
+
+  res.status(500).json({
+    status: 'error',
+    message: 'Erro interno do servidor.'
   });
 });
 
@@ -138,28 +169,40 @@ app.use((
 // INICIALIZAÇÃO
 // =====================================
 
-app.listen(PORT, () => {
-  console.log(
-    `NEUMANN AI iniciada na porta ${PORT}`
-  );
-
-  console.log(
-    'Painel administrativo disponível.'
-  );
-
-  console.log(
-    'Augusto: backend iniciado.'
-  );
+const server = app.listen(PORT, () => {
+  console.log('=================================');
+  console.log('NEUMANN AI - SERVIDOR INICIADO');
+  console.log(`Porta: ${PORT}`);
+  console.log('Painel administrativo: disponível');
+  console.log('API: disponível');
+  console.log('Augusto: backend iniciado');
+  console.log('=================================');
 });
 
 // =====================================
 // ENCERRAMENTO CONTROLADO
 // =====================================
 
-process.on('SIGTERM', async () => {
+let shuttingDown = false;
+
+async function shutdown() {
+  if (shuttingDown) return;
+
+  shuttingDown = true;
+
   console.log('Encerrando servidor NEUMANN AI...');
 
-  await pool.end();
+  server.close(async () => {
+    try {
+      await pool.end();
+      console.log('Banco de dados encerrado.');
+      process.exit(0);
+    } catch (error) {
+      console.error('Erro ao encerrar banco:', error);
+      process.exit(1);
+    }
+  });
+}
 
-  process.exit(0);
-});
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);
