@@ -4,11 +4,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NEUMANN AI | Painel Administrativo</title>
 
 <style>
-:root {
+:root{
   --bg:#0b1020;
   --panel:#141d30;
   --panel2:#1b2940;
@@ -20,263 +20,75 @@
   --green:#20c997;
   --red:#ff5c70;
 }
-
-* {box-sizing:border-box}
-
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh}
+.sidebar{
+  width:250px;background:#101a2c;border-right:1px solid var(--border);
+  padding:20px 14px;position:fixed;inset:0 auto 0 0;
+  overflow-y:auto;z-index:10;transition:transform .25s
 }
-
-button,input,select,textarea {font:inherit}
-
-button {cursor:pointer}
-
-.app {display:flex;min-height:100vh}
-
-.sidebar {
-  width:250px;
-  background:#101a2c;
-  border-right:1px solid var(--border);
-  padding:22px 14px;
-  position:fixed;
-  inset:0 auto 0 0;
-  overflow-y:auto;
-  z-index:5;
+.logo{text-align:center;padding:12px;font-size:23px;font-weight:bold;letter-spacing:3px;color:var(--cyan)}
+.logo small{display:block;font-size:10px;color:var(--muted);margin-top:7px}
+.menu-title{color:#72839c;font-size:11px;margin:28px 12px 12px}
+.menu button{
+  display:block;width:100%;text-align:left;padding:14px;margin:5px 0;
+  border:0;border-radius:8px;color:#b9c9dc;background:transparent;
 }
-
-.logo {
-  padding:12px;
-  text-align:center;
-  font-size:23px;
-  font-weight:bold;
-  letter-spacing:3px;
-  color:var(--cyan);
+.menu button:hover,.menu button.active{background:#183c65;color:white}
+.main{margin-left:250px;width:calc(100% - 250px);padding:25px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:28px}
+.topbar h2{margin:10px 0}
+.user{color:var(--cyan);font-size:13px}
+.page{display:none}
+.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin:22px 0}
+.card,.section{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px}
+.card p{color:var(--muted);margin:0}
+.number{font-size:30px;font-weight:bold;color:var(--cyan);margin-top:12px}
+.section{margin-bottom:20px}
+.section h3{margin-top:0}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
+label{display:block;font-size:13px;color:var(--muted);margin-top:12px}
+input,select,textarea{
+  width:100%;background:#0b1425;color:white;border:1px solid var(--border);
+  border-radius:7px;padding:13px;margin-top:7px
 }
-
-.logo small {
-  display:block;
-  font-size:10px;
-  color:var(--muted);
-  letter-spacing:2px;
-  margin-top:7px;
+input[type=checkbox]{width:auto}
+textarea{min-height:90px;resize:vertical}
+.btn{
+  background:var(--blue);border:0;border-radius:7px;padding:12px 20px;
+  color:white;font-weight:bold;margin-top:15px
 }
-
-.menu-title {
-  color:#72839c;
-  font-size:11px;
-  margin:30px 12px 12px;
+.btn:hover{filter:brightness(1.15)}
+.btn.secondary{background:#33465f}
+.btn.danger{background:#a82c43}
+.table-wrap{overflow-x:auto;margin-top:15px}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{padding:13px;border-bottom:1px solid var(--border);text-align:left;font-size:13px}
+th{color:var(--cyan)}
+.status{color:var(--green);font-weight:bold}
+.notice{background:#172d48;border-left:3px solid var(--cyan);padding:14px;border-radius:5px;color:#c9d8e9;margin:15px 0}
+#toast{
+  position:fixed;bottom:20px;right:20px;padding:14px 20px;border-radius:8px;
+  background:#173c35;color:white;display:none;z-index:50;max-width:90%
 }
-
-.menu button {
-  display:block;
-  width:100%;
-  text-align:left;
-  padding:14px;
-  margin:5px 0;
-  border:0;
-  border-radius:8px;
-  color:#b9c9dc;
-  background:transparent;
-  transition:.2s;
+#loginScreen{
+  position:fixed;inset:0;z-index:30;display:flex;align-items:center;
+  justify-content:center;background:#080e1b;padding:20px
 }
-
-.menu button:hover,
-.menu button.active {
-  background:#183c65;
-  color:white;
-}
-
-.main {
-  margin-left:250px;
-  width:calc(100% - 250px);
-  padding:25px;
-}
-
-.topbar {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px;
-  flex-wrap:wrap;
-  margin-bottom:28px;
-}
-
-.topbar h2 {margin:0}
-
-.user {
-  color:var(--cyan);
-  font-size:13px;
-}
-
-.page {display:none}
-.page.active {display:block}
-
-.cards {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
-  gap:16px;
-  margin:22px 0;
-}
-
-.card {
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:22px;
-}
-
-.card .number {
-  font-size:30px;
-  font-weight:bold;
-  color:var(--cyan);
-  margin-top:12px;
-}
-
-.card p {color:var(--muted);margin:0}
-
-.section {
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:22px;
-  margin-bottom:20px;
-}
-
-.section h3 {margin-top:0}
-
-.form-grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-  gap:13px;
-}
-
-input,select,textarea {
-  width:100%;
-  background:#0b1425;
-  color:white;
-  border:1px solid var(--border);
-  border-radius:7px;
-  padding:13px;
-  margin-top:7px;
-}
-
-textarea {min-height:90px;resize:vertical}
-
-label {
-  font-size:13px;
-  color:var(--muted);
-}
-
-.btn {
-  background:var(--blue);
-  border:0;
-  border-radius:7px;
-  padding:12px 20px;
-  color:white;
-  font-weight:bold;
-  margin-top:15px;
-}
-
-.btn:hover {filter:brightness(1.15)}
-
-.btn.secondary {background:#33465f}
-
-.btn.danger {background:#a82c43}
-
-.table-wrap {overflow-x:auto}
-
-table {
-  width:100%;
-  border-collapse:collapse;
-  min-width:500px;
-}
-
-th,td {
-  padding:13px;
-  border-bottom:1px solid var(--border);
-  text-align:left;
-  font-size:13px;
-}
-
-th {color:var(--cyan)}
-
-.status {
-  color:var(--green);
-  font-weight:bold;
-}
-
-.notice {
-  background:#172d48;
-  border-left:3px solid var(--cyan);
-  padding:14px;
-  border-radius:5px;
-  color:#c9d8e9;
-  margin:15px 0;
-}
-
-#toast {
-  position:fixed;
-  bottom:20px;
-  right:20px;
-  padding:14px 20px;
-  border-radius:8px;
-  background:#173c35;
-  color:white;
-  display:none;
-  z-index:20;
-  max-width:90%;
-}
-
-#loginScreen {
-  position:fixed;
-  inset:0;
-  z-index:30;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:#080e1b;
-  padding:20px;
-}
-
-.login-box {
-  width:100%;
-  max-width:390px;
-  background:var(--panel);
-  padding:30px;
-  border:1px solid var(--border);
-  border-radius:14px;
-}
-
-.login-box h1 {
-  color:var(--cyan);
-  text-align:center;
-  letter-spacing:3px;
-}
-
-.login-box button {width:100%}
-
-#mobileMenu {display:none}
-
-@media(max-width:760px) {
-  .sidebar {
-    transform:translateX(-100%);
-    transition:.25s;
-  }
-
-  .sidebar.open {transform:translateX(0)}
-
-  .main {
-    margin-left:0;
-    width:100%;
-    padding:16px;
-  }
-
-  #mobileMenu {display:inline-block}
-
-  .topbar {align-items:flex-start}
+.login-box{width:100%;max-width:390px;background:var(--panel);padding:30px;border:1px solid var(--border);border-radius:14px}
+.login-box h1{text-align:center;color:var(--cyan);letter-spacing:3px}
+.login-box button{width:100%}
+#mobileMenu{display:none}
+.empty{color:var(--muted);padding:15px}
+@media(max-width:760px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0;width:100%;padding:16px}
+  #mobileMenu{display:inline-block}
 }
 </style>
 </head>
@@ -286,409 +98,190 @@ th {color:var(--cyan)}
 <div id="loginScreen">
   <div class="login-box">
     <h1>NEUMANN AI</h1>
-    <p style="text-align:center;color:#9aaac0">
-      Sistema de gestão automotiva
-    </p>
-
+    <p style="text-align:center;color:#9aaac0">Sistema de gestão automotiva</p>
     <form id="loginForm">
       <label>E-mail</label>
-      <input id="email" type="email" required
-        placeholder="Seu e-mail">
-
+      <input id="email" type="email" required placeholder="Seu e-mail">
       <label>Senha</label>
-      <input id="password" type="password"
-        required placeholder="Sua senha">
-
-      <button class="btn" type="submit">
-        ENTRAR NO SISTEMA
-      </button>
+      <input id="password" type="password" required placeholder="Sua senha">
+      <button class="btn" type="submit" id="loginSubmit">ENTRAR NO SISTEMA</button>
     </form>
-
     <p id="loginError" style="color:#ff7181"></p>
   </div>
 </div>
 
 <div class="app">
-
 <aside class="sidebar" id="sidebar">
-
-  <div class="logo">
-    NEUMANN AI
-    <small>GESTÃO INTELIGENTE</small>
-  </div>
+  <div class="logo">NEUMANN AI<small>GESTÃO INTELIGENTE</small></div>
 
   <div class="menu-title">MENU PRINCIPAL</div>
-
   <nav class="menu">
-    <button class="active" data-page="inicio">⌂ Início</button>
-    <button data-page="clientes">♙ Clientes</button>
-    <button data-page="veiculos">🚘 Veículos</button>
-    <button data-page="ordens">▤ Ordens de Serviço</button>
-    <button data-page="caixa">▣ Caixa Financeiro</button>
-    <button data-page="relatorios">▥ Relatórios</button>
+    <button type="button" class="active" data-page="inicio">⌂ Início</button>
+    <button type="button" data-page="clientes">♙ Clientes</button>
+    <button type="button" data-page="veiculos">🚘 Veículos</button>
+    <button type="button" data-page="ordens">▤ Ordens de Serviço</button>
+    <button type="button" data-page="caixa">▣ Caixa Financeiro</button>
+    <button type="button" data-page="relatorios">▥ Relatórios</button>
   </nav>
 
   <div class="menu-title">SISTEMA</div>
-
   <nav class="menu">
-    <button data-page="configuracoes">⚙ Configurações</button>
-    <button id="logoutButton">⇥ Sair do sistema</button>
+    <button type="button" data-page="configuracoes">⚙ Configurações</button>
+    <button type="button" id="logoutButton">⇥ Sair do sistema</button>
   </nav>
-
 </aside>
 
 <main class="main">
+<header class="topbar">
+  <div>
+    <button type="button" class="btn secondary" id="mobileMenu">☰ Menu</button>
+    <h2 id="pageTitle">Painel inicial</h2>
+  </div>
+  <div class="user">
+    <span id="userEmail">NEUMANN AI</span><br>
+    <span id="connection">Verificando conexão...</span>
+  </div>
+</header>
 
-  <header class="topbar">
-    <div>
-      <button class="btn secondary" id="mobileMenu">
-        ☰ Menu
-      </button>
-      <h2 id="pageTitle">Painel inicial</h2>
-    </div>
+<section class="page active" id="inicio">
+  <h2>Bem-vindo ao NEUMANN AI</h2>
+  <p style="color:#9aaac0">Central de gestão da Neumann Renovadora de Veículos.</p>
 
-    <div class="user">
-      <span id="userEmail">NEUMANN AI</span>
-      <br>
-      <span id="connection">Verificando conexão...</span>
-    </div>
-  </header>
+  <div class="cards">
+    <div class="card"><p>Clientes cadastrados</p><div class="number" id="totalClientes">0</div></div>
+    <div class="card"><p>Veículos cadastrados</p><div class="number" id="totalVeiculos">0</div></div>
+    <div class="card"><p>Ordens de serviço</p><div class="number" id="totalOrdens">0</div></div>
+    <div class="card"><p>Servidor</p><div class="number" id="serverStatus">...</div></div>
+  </div>
 
-  <!-- INÍCIO -->
+  <div class="section">
+    <h3>Central de operações</h3>
+    <p>Selecione um módulo no menu lateral para começar.</p>
+    <div class="notice">Sistema integrado à API NEUMANN AI hospedada no Render.</div>
+  </div>
+</section>
 
-  <section class="page active" id="inicio">
-
-    <h2>Bem-vindo ao NEUMANN AI</h2>
-    <p style="color:#9aaac0">
-      Central de gestão da Neumann Renovadora de Veículos.
-    </p>
-
-    <div class="cards">
-
-      <div class="card">
-        <p>Clientes cadastrados</p>
-        <div class="number" id="totalClientes">0</div>
-      </div>
-
-      <div class="card">
-        <p>Veículos cadastrados</p>
-        <div class="number" id="totalVeiculos">0</div>
-      </div>
-
-      <div class="card">
-        <p>Ordens de serviço</p>
-        <div class="number" id="totalOrdens">0</div>
-      </div>
-
-      <div class="card">
-        <p>Conexão com servidor</p>
-        <div class="number" id="serverStatus">...</div>
-      </div>
-
-    </div>
-
-    <div class="section">
-      <h3>Central de operações</h3>
-      <p>Selecione um módulo no menu lateral para começar.</p>
-      <div class="notice">
-        Sistema integrado à API NEUMANN AI hospedada no Render.
-      </div>
-    </div>
-
-  </section>
-
-  <!-- CLIENTES -->
-
-  <section class="page" id="clientes">
-
-    <div class="section">
-      <h3>Cadastrar cliente</h3>
-
-      <form id="customerForm">
-
-        <div class="form-grid">
-
-          <div>
-            <label>Nome completo</label>
-            <input name="full_name" required>
-          </div>
-
-          <div>
-            <label>Telefone</label>
-            <input name="phone">
-          </div>
-
-          <div>
-            <label>E-mail</label>
-            <input name="email" type="email">
-          </div>
-
-          <div>
-            <label>Contato preferencial</label>
-            <select name="preferred_contact">
-              <option value="whatsapp">WhatsApp</option>
-              <option value="phone">Telefone</option>
-              <option value="email">E-mail</option>
-              <option value="none">Não informado</option>
-            </select>
-          </div>
-
+<section class="page" id="clientes">
+  <div class="section">
+    <h3>Cadastrar cliente</h3>
+    <form id="customerForm">
+      <div class="form-grid">
+        <div><label>Nome completo</label><input name="full_name" required></div>
+        <div><label>Telefone</label><input name="phone"></div>
+        <div><label>E-mail</label><input name="email" type="email"></div>
+        <div>
+          <label>Contato preferencial</label>
+          <select name="preferred_contact">
+            <option value="whatsapp">WhatsApp</option>
+            <option value="phone">Telefone</option>
+            <option value="email">E-mail</option>
+            <option value="none">Não informado</option>
+          </select>
         </div>
-
-        <label>
-          <input type="checkbox" name="marketing_opt_in"
-            style="width:auto">
-          Autorizo receber comunicações de marketing.
-        </label>
-
-        <label>Observações</label>
-        <textarea name="notes"></textarea>
-
-        <button class="btn">SALVAR CLIENTE</button>
-      </form>
-    </div>
-
-    <div class="section">
-      <h3>Clientes cadastrados</h3>
-      <button class="btn secondary" id="reloadCustomers">
-        Atualizar lista
-      </button>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Nome</th>
-              <th>Telefone</th>
-              <th>E-mail</th>
-            </tr>
-          </thead>
-          <tbody id="customerList"></tbody>
-        </table>
       </div>
+      <label><input type="checkbox" name="marketing_opt_in"> Autorizo receber comunicações de marketing.</label>
+      <label>Observações</label>
+      <textarea name="notes"></textarea>
+      <button class="btn" type="submit">SALVAR CLIENTE</button>
+    </form>
+  </div>
+
+  <div class="section">
+    <h3>Clientes cadastrados</h3>
+    <button class="btn secondary" type="button" id="reloadCustomers">Atualizar lista</button>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th></tr></thead>
+        <tbody id="customerList"></tbody>
+      </table>
     </div>
+  </div>
+</section>
 
-  </section>
-
-  <!-- VEÍCULOS -->
-
-  <section class="page" id="veiculos">
-
-    <div class="section">
-      <h3>Cadastrar veículo</h3>
-
-      <form id="vehicleForm">
-
-        <div class="form-grid">
-
-          <div>
-            <label>Proprietário</label>
-            <select name="customer_id" id="vehicleCustomer" required>
-              <option value="">Selecione o cliente</option>
-            </select>
-          </div>
-
-          <div>
-            <label>Marca</label>
-            <input name="make" required>
-          </div>
-
-          <div>
-            <label>Modelo</label>
-            <input name="model" required>
-          </div>
-
-          <div>
-            <label>Ano do modelo</label>
-            <input name="model_year" type="number">
-          </div>
-
-          <div>
-            <label>Placa</label>
-            <input name="plate" maxlength="10">
-          </div>
-
-          <div>
-            <label>Cor</label>
-            <input name="color">
-          </div>
-
-          <div>
-            <label>Quilometragem</label>
-            <input name="mileage_km" type="number">
-          </div>
-
-        </div>
-
-        <button class="btn">CADASTRAR VEÍCULO</button>
-      </form>
-    </div>
-
-    <div class="section">
-      <h3>Veículos cadastrados</h3>
-
-      <button class="btn secondary" id="reloadVehicles">
-        Atualizar lista
-      </button>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Cliente</th>
-              <th>Veículo</th>
-              <th>Placa</th>
-              <th>Cor</th>
-            </tr>
-          </thead>
-          <tbody id="vehicleList"></tbody>
-        </table>
+<section class="page" id="veiculos">
+  <div class="section">
+    <h3>Cadastrar veículo</h3>
+    <form id="vehicleForm">
+      <div class="form-grid">
+        <div><label>Proprietário</label><select name="customer_id" id="vehicleCustomer" required><option value="">Selecione o cliente</option></select></div>
+        <div><label>Marca</label><input name="make" required></div>
+        <div><label>Modelo</label><input name="model" required></div>
+        <div><label>Ano do modelo</label><input name="model_year" type="number"></div>
+        <div><label>Placa</label><input name="plate" maxlength="10"></div>
+        <div><label>Cor</label><input name="color"></div>
+        <div><label>Quilometragem</label><input name="mileage_km" type="number"></div>
       </div>
+      <button class="btn" type="submit">CADASTRAR VEÍCULO</button>
+    </form>
+  </div>
+
+  <div class="section">
+    <h3>Veículos cadastrados</h3>
+    <button class="btn secondary" type="button" id="reloadVehicles">Atualizar lista</button>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Cliente</th><th>Veículo</th><th>Placa</th><th>Cor</th></tr></thead>
+        <tbody id="vehicleList"></tbody>
+      </table>
     </div>
+  </div>
+</section>
 
-  </section>
-
-  <!-- ORDENS -->
-
-  <section class="page" id="ordens">
-
-    <div class="section">
-      <h3>Abrir ordem de serviço</h3>
-
-      <form id="orderForm">
-
-        <div class="form-grid">
-
-          <div>
-            <label>Cliente</label>
-            <select name="customer_id" id="orderCustomer" required>
-              <option value="">Selecione</option>
-            </select>
-          </div>
-
-          <div>
-            <label>Veículo</label>
-            <select name="vehicle_id" id="orderVehicle" required>
-              <option value="">Selecione</option>
-            </select>
-          </div>
-
-          <div>
-            <label>Categoria do serviço</label>
-            <input name="service_category" required
-              placeholder="Ex: Funilaria e pintura">
-          </div>
-
-          <div>
-            <label>Quilometragem</label>
-            <input name="mileage_in_km" type="number">
-          </div>
-
-        </div>
-
-        <label>Reclamação / descrição do serviço</label>
-        <textarea name="customer_complaint" required></textarea>
-
-        <button class="btn">ABRIR ORDEM DE SERVIÇO</button>
-      </form>
-    </div>
-
-    <div class="section">
-      <h3>Ordens de serviço</h3>
-
-      <button class="btn secondary" id="reloadOrders">
-        Atualizar ordens
-      </button>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Número</th>
-              <th>Cliente</th>
-              <th>Veículo</th>
-              <th>Placa</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="orderList"></tbody>
-        </table>
+<section class="page" id="ordens">
+  <div class="section">
+    <h3>Abrir ordem de serviço</h3>
+    <form id="orderForm">
+      <div class="form-grid">
+        <div><label>Cliente</label><select name="customer_id" id="orderCustomer" required><option value="">Selecione</option></select></div>
+        <div><label>Veículo</label><select name="vehicle_id" id="orderVehicle" required><option value="">Selecione</option></select></div>
+        <div><label>Categoria do serviço</label><input name="service_category" required placeholder="Ex: Funilaria e pintura"></div>
+        <div><label>Quilometragem</label><input name="mileage_in_km" type="number"></div>
       </div>
+      <label>Reclamação / descrição do serviço</label>
+      <textarea name="customer_complaint" required></textarea>
+      <button class="btn" type="submit">ABRIR ORDEM DE SERVIÇO</button>
+    </form>
+  </div>
+
+  <div class="section">
+    <h3>Ordens de serviço</h3>
+    <button class="btn secondary" type="button" id="reloadOrders">Atualizar ordens</button>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Número</th><th>Cliente</th><th>Veículo</th><th>Placa</th><th>Status</th></tr></thead>
+        <tbody id="orderList"></tbody>
+      </table>
     </div>
+  </div>
+</section>
 
-  </section>
+<section class="page" id="caixa">
+  <div class="section">
+    <h3>Caixa financeiro</h3>
+    <div class="notice">Módulo reservado para controle de receitas, despesas, pagamentos e recebimentos.</div>
+    <p>A API atual ainda não possui rotas financeiras. Este módulo será ativado após a implementação do backend.</p>
+  </div>
+</section>
 
-  <!-- FINANCEIRO -->
+<section class="page" id="relatorios">
+  <div class="section">
+    <h3>Relatórios gerenciais</h3>
+    <div class="notice">Central de relatórios da NEUMANN AI.</div>
+    <p>Os relatórios são gerados com os dados carregados de clientes, veículos e ordens de serviço.</p>
+    <button class="btn" type="button" id="exportCustomers">EXPORTAR CLIENTES CSV</button>
+    <button class="btn secondary" type="button" id="exportOrders">EXPORTAR ORDENS CSV</button>
+  </div>
+</section>
 
-  <section class="page" id="caixa">
-
-    <div class="section">
-      <h3>Caixa financeiro</h3>
-
-      <div class="notice">
-        Módulo reservado para controle de receitas, despesas,
-        pagamentos e recebimentos.
-      </div>
-
-      <p>
-        A API atual ainda não possui rotas financeiras.
-        Este módulo será ativado após a implementação do backend.
-      </p>
-    </div>
-
-  </section>
-
-  <!-- RELATÓRIOS -->
-
-  <section class="page" id="relatorios">
-
-    <div class="section">
-      <h3>Relatórios gerenciais</h3>
-
-      <div class="notice">
-        Central de relatórios da NEUMANN AI.
-      </div>
-
-      <p>
-        Os relatórios serão alimentados pelos dados reais
-        de clientes, veículos e ordens de serviço.
-      </p>
-
-      <button class="btn" id="exportCustomers">
-        EXPORTAR CLIENTES CSV
-      </button>
-
-      <button class="btn secondary" id="exportOrders">
-        EXPORTAR ORDENS CSV
-      </button>
-    </div>
-
-  </section>
-
-  <!-- CONFIGURAÇÕES -->
-
-  <section class="page" id="configuracoes">
-
-    <div class="section">
-      <h3>Configurações do sistema</h3>
-
-      <p>Servidor conectado:</p>
-
-      <p id="apiAddress" style="color:var(--cyan)">
-        https://neumann-ai.onrender.com
-      </p>
-
-      <button class="btn secondary" id="testConnection">
-        TESTAR SERVIDOR
-      </button>
-
-      <button class="btn danger" id="logoutSettings">
-        ENCERRAR SESSÃO
-      </button>
-    </div>
-
-  </section>
-
+<section class="page" id="configuracoes">
+  <div class="section">
+    <h3>Configurações do sistema</h3>
+    <p>Servidor conectado:</p>
+    <p id="apiAddress" style="color:var(--cyan)">https://neumann-ai.onrender.com</p>
+    <button class="btn secondary" type="button" id="testConnection">TESTAR SERVIDOR</button>
+    <button class="btn danger" type="button" id="logoutSettings">ENCERRAR SESSÃO</button>
+  </div>
+</section>
 </main>
 </div>
 
@@ -697,127 +290,16 @@ th {color:var(--cyan)}
 <script>
 "use strict";
 
-// ===================================
-// CONFIGURAÇÃO
-// ===================================
-
+/* CONFIGURAÇÃO DA API */
 const API = "https://neumann-ai.onrender.com";
 
 let token = localStorage.getItem("neumann_token") || "";
 let currentUser = null;
-
 let customers = [];
 let vehicles = [];
 let orders = [];
 
 const $ = id => document.getElementById(id);
-
-function notify(message) {
-  const box = $("toast");
-  box.textContent = message;
-  box.style.display = "block";
-
-  setTimeout(() => {
-    box.style.display = "none";
-  }, 3500);
-}
-
-// ===================================
-// REQUISIÇÕES À API
-// ===================================
-
-async function api(path, options = {}) {
-
-  const headers = {
-    "Content-Type": "application/json",
-    ...(token ? {Authorization: "Bearer " + token} : {}),
-    ...options.headers
-  };
-
-  let response;
-
-  try {
-    response = await fetch(API + path, {
-      ...options,
-      headers
-    });
-  } catch (error) {
-    throw new Error("Não foi possível conectar ao servidor.");
-  }
-
-  const data = await response.json().catch(() => ({}));
-
-  if (response.status === 401) {
-    logout();
-    throw new Error("Sessão expirada. Entre novamente.");
-  }
-
-  if (!response.ok) {
-    throw new Error(data.error || "Erro na comunicação com a API.");
-  }
-
-  return data;
-}
-
-// ===================================
-// LOGIN
-// ===================================
-
-$("loginForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  $("loginError").textContent = "Verificando acesso...";
-
-  try {
-    const data = await api("/api/auth/login", {
-      method:"POST",
-      body:JSON.stringify({
-        email:$("email").value,
-        password:$("password").value
-      })
-    });
-
-    token = data.token;
-    currentUser = data.user;
-
-    localStorage.setItem("neumann_token", token);
-
-    $("loginScreen").style.display = "none";
-    $("userEmail").textContent = currentUser.email;
-
-    $("loginError").textContent = "";
-
-    await initialize();
-
-    notify("Bem-vindo ao NEUMANN AI!");
-
-  } catch(error) {
-    $("loginError").textContent = error.message;
-  }
-});
-
-// ===================================
-// SAIR
-// ===================================
-
-function logout() {
-  token = "";
-  currentUser = null;
-
-  localStorage.removeItem("neumann_token");
-
-  $("loginScreen").style.display = "flex";
-  $("password").value = "";
-  $("loginError").textContent = "Sessão encerrada.";
-
-}
-
-$("logoutButton").addEventListener("click", logout);
-$("logoutSettings").addEventListener("click", logout);
-
-// ===================================
-// NAVEGAÇÃO DOS MÓDULOS
-// ===================================
 
 const titles = {
   inicio:"Painel inicial",
@@ -829,75 +311,171 @@ const titles = {
   configuracoes:"Configurações"
 };
 
-function openPage(page) {
+/* MENSAGENS */
+function notify(message){
+  const box = $("toast");
+  box.textContent = message;
+  box.style.display = "block";
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(()=>box.style.display="none",3500);
+}
 
-  if (!$(page)) return;
+/* PROTEÇÃO DE TEXTO */
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  })[char]);
+}
 
-  document.querySelectorAll(".page").forEach(section => {
+/* COMUNICAÇÃO COM A API */
+async function api(path, options = {}){
+  const headers = {
+    "Content-Type":"application/json",
+    ...(token ? {Authorization:"Bearer " + token} : {}),
+    ...options.headers
+  };
+
+  let response;
+  try{
+    response = await fetch(API + path,{...options,headers});
+  }catch(error){
+    throw new Error("Não foi possível conectar ao servidor.");
+  }
+
+  const data = await response.json().catch(()=>({}));
+
+  if(response.status === 401){
+    logout();
+    throw new Error("Sessão expirada. Entre novamente.");
+  }
+
+  if(!response.ok){
+    throw new Error(data.error || data.message || "Erro na comunicação com a API.");
+  }
+
+  return data;
+}
+
+/* LOGIN */
+$("loginForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  const submit = $("loginSubmit");
+  submit.disabled = true;
+  submit.textContent = "VERIFICANDO...";
+
+  $("loginError").textContent = "";
+
+  try{
+    const data = await api("/api/auth/login",{
+      method:"POST",
+      body:JSON.stringify({
+        email:$("email").value.trim(),
+        password:$("password").value
+      })
+    });
+
+    if(!data.token) throw new Error("A API não retornou o token de acesso.");
+
+    token = data.token;
+    currentUser = data.user || {};
+
+    localStorage.setItem("neumann_token",token);
+
+    $("loginScreen").style.display = "none";
+    $("userEmail").textContent = currentUser.email || "NEUMANN AI";
+
+    await initialize();
+    notify("Bem-vindo ao NEUMANN AI!");
+
+  }catch(error){
+    $("loginError").textContent = error.message;
+  }finally{
+    submit.disabled = false;
+    submit.textContent = "ENTRAR NO SISTEMA";
+  }
+});
+
+/* SAIR */
+function logout(){
+  token = "";
+  currentUser = null;
+  localStorage.removeItem("neumann_token");
+  $("loginScreen").style.display = "flex";
+  $("password").value = "";
+  $("loginError").textContent = "Sessão encerrada.";
+}
+
+$("logoutButton").addEventListener("click",logout);
+$("logoutSettings").addEventListener("click",logout);
+
+/* NAVEGAÇÃO - EVENTO DELEGADO */
+function openPage(page){
+  const target = $(page);
+  if(!target || !titles[page]) return;
+
+  document.querySelectorAll(".page").forEach(section=>{
     section.classList.remove("active");
   });
 
-  document.querySelectorAll(".menu button[data-page]").forEach(button => {
+  document.querySelectorAll(".menu button[data-page]").forEach(button=>{
     button.classList.remove("active");
   });
 
-  $(page).classList.add("active");
+  target.classList.add("active");
 
-  const button = document.querySelector(
+  const selected = document.querySelector(
     '.menu button[data-page="' + page + '"]'
   );
+  if(selected) selected.classList.add("active");
 
-  if(button) button.classList.add("active");
-
-  $("pageTitle").textContent = titles[page] || page;
-
+  $("pageTitle").textContent = titles[page];
   $("sidebar").classList.remove("open");
 
   if(page === "clientes") loadCustomers();
-  if(page === "veiculos") loadVehicles();
-  if(page === "ordens") loadOrders();
+  if(page === "veiculos"){
+    loadCustomers().then(loadVehicles);
+  }
+  if(page === "ordens"){
+    loadCustomers().then(loadVehicles).then(loadOrders);
+  }
 }
 
-document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => {
-    openPage(button.dataset.page);
-  });
+/* Um único evento controla todos os botões do menu */
+document.addEventListener("click",event=>{
+  const button = event.target.closest("button[data-page]");
+  if(!button) return;
+  event.preventDefault();
+  openPage(button.dataset.page);
 });
 
-$("mobileMenu").addEventListener("click", () => {
+$("mobileMenu").addEventListener("click",()=>{
   $("sidebar").classList.toggle("open");
 });
 
-// ===================================
-// CLIENTES
-// ===================================
-
-async function loadCustomers() {
-
-  try {
+/* CLIENTES */
+async function loadCustomers(){
+  try{
     const data = await api("/api/customers");
+    customers = Array.isArray(data.customers) ? data.customers : [];
 
-    customers = data.customers || [];
-
-    $("customerList").innerHTML = customers.map(c => `
+    $("customerList").innerHTML = customers.map(c=>`
       <tr>
         <td>${escapeHTML(c.full_name)}</td>
         <td>${escapeHTML(c.phone || "-")}</td>
         <td>${escapeHTML(c.email || "-")}</td>
       </tr>
-    `).join("") || "<tr><td colspan='3'>Nenhum cliente cadastrado.</td></tr>";
+    `).join("") || '<tr><td colspan="3">Nenhum cliente cadastrado.</td></tr>';
 
     $("totalClientes").textContent = customers.length;
-
     updateCustomerSelects();
-
-  } catch(error) {
+  }catch(error){
     notify(error.message);
+    throw error;
   }
 }
 
-$("customerForm").addEventListener("submit", async event => {
-
+$("customerForm").addEventListener("submit",async event=>{
   event.preventDefault();
 
   const form = event.currentTarget;
@@ -912,33 +490,23 @@ $("customerForm").addEventListener("submit", async event => {
     notes:f.get("notes") || null
   };
 
-  try {
-
-    await api("/api/customers", {
+  try{
+    await api("/api/customers",{
       method:"POST",
       body:JSON.stringify(payload)
     });
-
     form.reset();
-
-    notify("Cliente cadastrado com sucesso!");
-
     await loadCustomers();
-
-  } catch(error) {
+    notify("Cliente cadastrado com sucesso!");
+  }catch(error){
     notify(error.message);
   }
 });
 
-$("reloadCustomers").addEventListener("click", loadCustomers);
+$("reloadCustomers").addEventListener("click",loadCustomers);
 
-// ===================================
-// SELECT DE CLIENTES
-// ===================================
-
-function updateCustomerSelects() {
-
-  const options = customers.map(c =>
+function updateCustomerSelects(){
+  const options = customers.map(c=>
     `<option value="${escapeHTML(c.id)}">${escapeHTML(c.full_name)}</option>`
   ).join("");
 
@@ -949,57 +517,48 @@ function updateCustomerSelects() {
     '<option value="">Selecione o cliente</option>' + options;
 }
 
-// ===================================
-// VEÍCULOS
-// ===================================
-
-async function loadVehicles() {
-
-  try {
-
+/* VEÍCULOS */
+async function loadVehicles(){
+  try{
     const data = await api("/api/vehicles");
+    vehicles = Array.isArray(data.vehicles) ? data.vehicles : [];
 
-    vehicles = data.vehicles || [];
-
-    $("vehicleList").innerHTML = vehicles.map(v => `
+    $("vehicleList").innerHTML = vehicles.map(v=>`
       <tr>
         <td>${escapeHTML(v.customer_name || "-")}</td>
         <td>${escapeHTML((v.make || "") + " " + (v.model || ""))}</td>
         <td>${escapeHTML(v.plate || "-")}</td>
         <td>${escapeHTML(v.color || "-")}</td>
       </tr>
-    `).join("") || "<tr><td colspan='4'>Nenhum veículo cadastrado.</td></tr>";
+    `).join("") || '<tr><td colspan="4">Nenhum veículo cadastrado.</td></tr>';
 
     $("totalVeiculos").textContent = vehicles.length;
-
     updateVehicleSelect();
-
-  } catch(error) {
+  }catch(error){
     notify(error.message);
+    throw error;
   }
 }
 
-function updateVehicleSelect() {
-
+function updateVehicleSelect(){
   const customerId = $("orderCustomer").value;
 
-  const filtered = vehicles.filter(v =>
-    v.customer_id === customerId
+  const filtered = vehicles.filter(v=>
+    String(v.customer_id) === String(customerId)
   );
 
   $("orderVehicle").innerHTML =
     '<option value="">Selecione o veículo</option>' +
-    filtered.map(v => `
+    filtered.map(v=>`
       <option value="${escapeHTML(v.id)}">
-        ${escapeHTML(v.make + " " + v.model + " - " + (v.plate || ""))}
+        ${escapeHTML((v.make || "") + " " + (v.model || "") + " - " + (v.plate || ""))}
       </option>
     `).join("");
 }
 
-$("orderCustomer").addEventListener("change", updateVehicleSelect);
+$("orderCustomer").addEventListener("change",updateVehicleSelect);
 
-$("vehicleForm").addEventListener("submit", async event => {
-
+$("vehicleForm").addEventListener("submit",async event=>{
   event.preventDefault();
 
   const form = event.currentTarget;
@@ -1011,45 +570,32 @@ $("vehicleForm").addEventListener("submit", async event => {
     model:f.get("model"),
     plate:f.get("plate") || undefined,
     color:f.get("color") || undefined,
-    model_year:f.get("model_year") ?
-      Number(f.get("model_year")) : undefined,
-    mileage_km:f.get("mileage_km") ?
-      Number(f.get("mileage_km")) : undefined
+    model_year:f.get("model_year") ? Number(f.get("model_year")) : undefined,
+    mileage_km:f.get("mileage_km") ? Number(f.get("mileage_km")) : undefined
   };
 
-  try {
-
-    await api("/api/vehicles", {
+  try{
+    await api("/api/vehicles",{
       method:"POST",
       body:JSON.stringify(payload)
     });
-
     form.reset();
-
-    notify("Veículo cadastrado!");
-
     await loadVehicles();
-
-  } catch(error) {
+    notify("Veículo cadastrado com sucesso!");
+  }catch(error){
     notify(error.message);
   }
 });
 
-$("reloadVehicles").addEventListener("click", loadVehicles);
+$("reloadVehicles").addEventListener("click",loadVehicles);
 
-// ===================================
-// ORDENS DE SERVIÇO
-// ===================================
-
-async function loadOrders() {
-
-  try {
-
+/* ORDENS DE SERVIÇO */
+async function loadOrders(){
+  try{
     const data = await api("/api/orders");
+    orders = Array.isArray(data.service_orders) ? data.service_orders : [];
 
-    orders = data.service_orders || [];
-
-    $("orderList").innerHTML = orders.map(o => `
+    $("orderList").innerHTML = orders.map(o=>`
       <tr>
         <td>${escapeHTML(o.os_number || "-")}</td>
         <td>${escapeHTML(o.customer_name || "-")}</td>
@@ -1057,17 +603,16 @@ async function loadOrders() {
         <td>${escapeHTML(o.plate || "-")}</td>
         <td class="status">${escapeHTML(o.status || "-")}</td>
       </tr>
-    `).join("") || "<tr><td colspan='5'>Nenhuma ordem encontrada.</td></tr>";
+    `).join("") || '<tr><td colspan="5">Nenhuma ordem encontrada.</td></tr>';
 
     $("totalOrdens").textContent = orders.length;
-
-  } catch(error) {
+  }catch(error){
     notify(error.message);
+    throw error;
   }
 }
 
-$("orderForm").addEventListener("submit", async event => {
-
+$("orderForm").addEventListener("submit",async event=>{
   event.preventDefault();
 
   const form = event.currentTarget;
@@ -1082,170 +627,116 @@ $("orderForm").addEventListener("submit", async event => {
       Number(f.get("mileage_in_km")) : undefined
   };
 
-  try {
-
-    await api("/api/orders", {
+  try{
+    await api("/api/orders",{
       method:"POST",
       body:JSON.stringify(payload)
     });
-
     form.reset();
-
-    $("orderVehicle").innerHTML =
-      '<option value="">Selecione</option>';
-
-    notify("Ordem de serviço criada!");
-
+    $("orderVehicle").innerHTML = '<option value="">Selecione</option>';
     await loadOrders();
-
-  } catch(error) {
+    notify("Ordem de serviço criada com sucesso!");
+  }catch(error){
     notify(error.message);
   }
 });
 
-$("reloadOrders").addEventListener("click", loadOrders);
+$("reloadOrders").addEventListener("click",loadOrders);
 
-// ===================================
-// CONEXÃO DO SERVIDOR
-// ===================================
-
-async function testConnection() {
-
-  try {
-
+/* TESTE DO SERVIDOR */
+async function testConnection(){
+  try{
     const response = await fetch(API + "/health");
-
     const data = await response.json();
 
-    if(!response.ok || data.status !== "ok") {
+    if(!response.ok || data.status !== "ok"){
       throw new Error("Servidor indisponível");
     }
 
     $("connection").textContent = "● SERVIDOR ONLINE";
     $("connection").style.color = "#20c997";
-
     $("serverStatus").textContent = "ONLINE";
-
-  } catch(error) {
-
+    return true;
+  }catch(error){
     $("connection").textContent = "● SEM CONEXÃO";
     $("connection").style.color = "#ff5c70";
-
     $("serverStatus").textContent = "OFFLINE";
+    return false;
   }
 }
 
-$("testConnection").addEventListener("click", async () => {
-  await testConnection();
-  notify("Teste de conexão concluído.");
+$("testConnection").addEventListener("click",async()=>{
+  const online = await testConnection();
+  notify(online ? "Servidor conectado!" : "Não foi possível conectar ao servidor.");
 });
 
-// ===================================
-// EXPORTAÇÃO CSV
-// ===================================
-
-function downloadCSV(filename, rows) {
-
-  if(!rows.length) {
+/* EXPORTAR CSV */
+function downloadCSV(filename,rows){
+  if(!rows.length){
     notify("Não existem dados para exportar.");
     return;
   }
 
   const headers = Object.keys(rows[0]);
-
   const csv = [
     headers.join(";"),
-    ...rows.map(row =>
-      headers.map(key =>
-        '"' + String(row[key] ?? "").replace(/"/g,'""') + '"'
-      ).join(";")
-    )
+    ...rows.map(row=>headers.map(key=>
+      '"' + String(row[key] ?? "").replace(/"/g,'""') + '"'
+    ).join(";"))
   ].join("\n");
 
-  const blob = new Blob(
-    ["\uFEFF" + csv],
-    {type:"text/csv;charset=utf-8;"}
-  );
+  const blob = new Blob(["\uFEFF" + csv],{
+    type:"text/csv;charset=utf-8;"
+  });
 
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
-
   link.href = url;
   link.download = filename;
+  document.body.appendChild(link);
   link.click();
-
+  link.remove();
   URL.revokeObjectURL(url);
 }
 
-$("exportCustomers").addEventListener("click", () => {
-  downloadCSV("clientes-neumann.csv", customers);
+$("exportCustomers").addEventListener("click",()=>{
+  downloadCSV("clientes-neumann.csv",customers);
 });
 
-$("exportOrders").addEventListener("click", () => {
-  downloadCSV("ordens-neumann.csv", orders);
+$("exportOrders").addEventListener("click",()=>{
+  downloadCSV("ordens-neumann.csv",orders);
 });
 
-// ===================================
-// SEGURANÇA DE EXIBIÇÃO
-// ===================================
-
-function escapeHTML(value) {
-
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[char]);
-}
-
-// ===================================
-// INICIALIZAÇÃO
-// ===================================
-
-async function initialize() {
-
+/* INICIALIZAÇÃO */
+async function initialize(){
   await testConnection();
 
-  try {
+  try{
     await loadCustomers();
     await loadVehicles();
     await loadOrders();
-  } catch(error) {
-    notify(error.message);
+  }catch(error){
+    console.error("Erro ao carregar dados:",error);
   }
 
   openPage("inicio");
 }
 
-async function start() {
-
+async function start(){
   $("apiAddress").textContent = API;
-
   await testConnection();
 
-  if(token) {
-
-    try {
-
-      $("loginScreen").style.display = "none";
-
+  if(token){
+    $("loginScreen").style.display = "none";
+    try{
       await initialize();
-
-    } catch(error) {
-
+    }catch(error){
       logout();
-
     }
-
   }
-
 }
 
 start();
-
 </script>
-
 </body>
 </html>
